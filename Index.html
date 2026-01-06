@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Dose - המנה היומית שלך</title>
+    <style>
+        :root {
+            --bg-color: #121212;
+            --card-bg: #1e1e1e;
+            --text-primary: #e0e0e0;
+            --text-secondary: #a0a0a0;
+            --accent-color: #bb86fc;
+            --card-hover: #2c2c2c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 40px;
+            margin-top: 20px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            background: linear-gradient(45deg, var(--accent-color), #8a4af3);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        #date-display {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+            transition: transform 0.3s ease, background-color 0.3s ease;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid #333;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            background-color: var(--card-hover);
+            border-color: var(--accent-color);
+        }
+
+        .category-tag {
+            background-color: rgba(187, 134, 252, 0.1);
+            color: var(--accent-color);
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            width: fit-content;
+            margin-bottom: 15px;
+        }
+
+        .fact-text {
+            font-size: 1.1rem;
+            font-weight: 400;
+        }
+
+        footer {
+            margin-top: auto;
+            padding-top: 40px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        @media (max-width: 600px) {
+            h1 { font-size: 2rem; }
+            .container { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>Daily Dose</h1>
+        <div id="date-display">טוען תאריך...</div>
+    </header>
+
+    <div class="container" id="facts-container">
+        </div>
+
+    <footer>
+        נוצר על ידי גמיני | המידע מתעדכן בחצות
+    </footer>
+
+    <script>
+        // מאגר עובדות - מעל 30 עובדות כדי לכסות חודש שלם
+        // הפורמט: { category: "קטגוריה", text: "תוכן העובדה" }
+        const factsDB = [
+            { category: "היסטוריה", text: "אוניברסיטת אוקספורד באנגליה עתיקה יותר מהאימפריה האצטקית. הלימודים באוקספורד החלו ב-1096, בעוד האצטקים הקימו את בירתם ב-1325." },
+            { category: "מדע", text: "דבש הוא המזון היחיד שאינו מתקלקל לעולם. ארכיאולוגים מצאו כדים עם דבש בני אלפי שנים בקברים במצרים, והוא עדיין היה אכיל." },
+            { category: "טכנולוגיה", text: "הבאג (Bug) הראשון במחשב היה באמת חרק. בשנת 1947, עש נתקע בממסר של מחשב הרווארד מארק II וגרם לתקלה." },
+            { category: "חלל", text: "יום אחד על כוכב הלכת נוגה (ונוס) ארוך יותר משנה אחת על נוגה. הסיבוב העצמי שלו איטי מאוד." },
+            { category: "ביולוגיה", text: "לתמנונים יש שלושה לבבות, תשעה מוחות ודם כחול." },
+            { category: "היסטוריה", text: "קליאופטרה חיה קרוב יותר מבחינת הזמן להמצאת האייפון מאשר לבניית הפירמידה הגדולה של גיזה." },
+            { category: "טכנולוגיה", text: "יותר מ-90% מהמטבע העולמי קיים רק על גבי שרתי מחשב, ולא כמטבעות או שטרות פיזיים." },
+            { category: "מדע", text: "בננות הן רדיואקטיביות באופן טבעי (במידה מזערית) בגלל תכולת האשלגן שבהן." },
+            { category: "היסטוריה", text: "המלחמה הקצרה ביותר בהיסטוריה נמשכה 38 דקות בלבד. היא התרחשה בין בריטניה לזנזיבר ב-1896." },
+            { category: "טכנולוגיה", text: "הסיסמה של טילי הגרעין של ארה\"ב במשך 20 שנה הייתה '00000000'." },
+            { category: "טבע", text: "כרישים היו קיימים לפני העצים. הכרישים הופיעו לפני כ-400 מיליון שנה, בעוד העצים הופיעו לפני כ-350 מיליון שנה." },
+            { category: "פיזיקה", text: "אם הייתם יכולים לקפל דף נייר 42 פעמים, העובי שלו היה מגיע עד לירח." },
+            { category: "היסטוריה", text: "נפוליאון בונפרטה לא היה באמת נמוך. גובהו היה ממוצע לתקופתו, אך יחידות המדידה הצרפתיות היו שונות מהבריטיות, מה שיצר את המיתוס." },
+            { category: "טכנולוגיה", text: "הלוגו של פיירפוקס אינו שועל, אלא פנדה אדומה (Red Panda), חיה שאנגלית מכונה לעיתים 'Fire Fox'." },
+            { category: "מדע", text: "ענן ממוצע (מסוג קומולוס) שוקל בערך כמו 100 פילים (כ-500 טון), למרות שהוא נראה קליל." },
+            { category: "גיאוגרפיה", text: "רוסיה גדולה יותר בשטחה מכל פני השטח של כוכב הלכת פלוטו." },
+            { category: "היסטוריה", text: "ממותות צמריות עדיין היו קיימות בזמן שהמצרים בנו את הפירמידות." },
+            { category: "גוף האדם", text: "בגוף האדם יש מספיק ברזל כדי לייצר מסמר באורך של כ-7 סנטימטרים." },
+            { category: "טכנולוגיה", text: "הדומיין הראשון שנרשם אי פעם היה 'symbolics.com' ב-15 במרץ 1985." },
+            { category: "מדע", text: "זכוכית היא נוזל בצמיגות גבוהה מאוד, ולא מוצק אמיתי, לכן חלונות עתיקים עבים יותר בתחתית." },
+            { category: "בעלי חיים", text: "פרות נותנות יותר חלב כשהן מאזינות למוזיקה מרגיעה." },
+            { category: "היסטוריה", text: "הקטשופ נמכר במקור בשנות ה-30 של המאה ה-19 כתרופה לבעיות עיכול." },
+            { category: "טכנולוגיה", text: "מחשב העל שנמצא בכיס שלך (הסמארטפון) חזק פי מיליונים מהמחשב שהנחית את האדם על הירח." },
+            { category: "חלל", text: "יש יותר כוכבים ביקום מאשר גרגירי חול בכל חופי כדור הארץ." },
+            { category: "ביולוגיה", text: "טביעת הלשון של כל אדם היא ייחודית, בדיוק כמו טביעת האצבע." },
+            { category: "גיאוגרפיה", text: "איסטנבול היא העיר היחידה בעולם שממוקמת על שתי יבשות שונות: אירופה ואסיה." },
+            { category: "טכנולוגיה", text: "בכל דקה מועלות ליוטיוב יותר מ-500 שעות של וידאו חדש." },
+            { category: "היסטוריה", text: "הגלידה הומצאה בסין בערך בשנת 200 לפני הספירה, מתערובת של חלב ואורז קפוא בשלג." },
+            { category: "מדע", text: "מים חמים קופאים מהר יותר ממים קרים בתנאים מסוימים. תופעה זו נקראת 'אפקט מפמבה'." },
+            { category: "טבע", text: "הלב של לווייתן כחול הוא כל כך גדול, שאדם קטן יכול לשחות בתוך העורקים שלו." },
+            { category: "מוזיקה", text: "השיר 'Happy Birthday' היה מוגן בזכויות יוצרים עד שנת 2016." },
+            { category: "טכנולוגיה", text: "ה-Eמייל הומצא לפני האינטרנט (WWW). מערכות דואר אלקטרוני היו קיימות ברשתות פנימיות כבר בשנות ה-60." },
+            { category: "פיזיקה", text: "האור מהשמש לוקח 8 דקות ו-19 שניות להגיע לכדור הארץ." }
+        ];
+
+        // פונקציה להצגת התאריך בעברית
+        function displayDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date();
+            document.getElementById('date-display').textContent = today.toLocaleDateString('he-IL', options);
+        }
+
+        // הלוגיקה לבחירת עובדות לפי תאריך
+        function getDailyFacts() {
+            const today = new Date();
+            // יצירת אינדקס ייחודי ליום בשנה (0-365)
+            const start = new Date(today.getFullYear(), 0, 0);
+            const diff = today - start;
+            const oneDay = 1000 * 60 * 60 * 24;
+            const dayOfYear = Math.floor(diff / oneDay);
+
+            // בחירת 3 עובדות. השימוש ב-Modulo (%) מבטיח שאם נגמרו העובדות, נחזור להתחלה
+            const fact1 = factsDB[dayOfYear % factsDB.length];
+            const fact2 = factsDB[(dayOfYear + 10) % factsDB.length]; // +10 כדי לגוון
+            const fact3 = factsDB[(dayOfYear + 20) % factsDB.length]; // +20 לגיוון נוסף
+
+            return [fact1, fact2, fact3];
+        }
+
+        // רינדור העובדות ל-HTML
+        function renderFacts() {
+            const container = document.getElementById('facts-container');
+            const dailyFacts = getDailyFacts();
+
+            dailyFacts.forEach(fact => {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.innerHTML = `
+                    <div class="category-tag">${fact.category}</div>
+                    <div class="fact-text">${fact.text}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // הרצת הפונקציות בטעינת הדף
+        displayDate();
+        renderFacts();
+
+    </script>
+</body>
+</html>
